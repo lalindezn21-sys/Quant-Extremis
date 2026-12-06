@@ -23,15 +23,13 @@ html, body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* MAIN PAGE */
-
 .page {
   position: fixed;
   inset: 0;
   background: #fff;
 }
 
-/* MAGNETIC QUANT PILL */
+/* MAGNETIC PILL */
 
 .quant-button {
   position: absolute;
@@ -40,9 +38,9 @@ html, body {
   transform: translateX(-50%);
   border: none;
   border-radius: 100px;
-  padding: 13px 23px;
-  background: #000;
-  color: #fff;
+  padding: 14px 25px;
+  background: #292929;
+  color: #f5f5f5;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.5px;
@@ -50,6 +48,9 @@ html, body {
   white-space: nowrap;
   will-change: transform;
   z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* RADIAL MENU */
@@ -70,8 +71,8 @@ html, body {
   height: 48px;
   border: none;
   border-radius: 50%;
-  background: #000;
-  color: #fff;
+  background: #292929;
+  color: #f5f5f5;
   cursor: pointer;
   display: flex;
   justify-content: center;
@@ -88,18 +89,19 @@ html, body {
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 42px;
-  height: 42px;
-  border: 1px solid #e5e5e5;
-  border-radius: 50%;
-  background: #fff;
-  color: #111;
+  min-width: 88px;
+  height: 38px;
+  padding: 0 15px;
+  border: 1px solid #e2e2e2;
+  border-radius: 100px;
+  background: #f7f7f7;
+  color: #555;
   display: flex;
   justify-content: center;
   align-items: center;
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: .2px;
+  letter-spacing: .5px;
   cursor: pointer;
   opacity: 0;
   scale: 0;
@@ -110,14 +112,12 @@ html, body {
 }
 
 .menu-item:hover {
-  background: #000;
-  color: #fff;
+  background: #dedede;
+  color: #222;
 }
 
-/* ACCESSIBILITY */
-
 button:focus-visible {
-  outline: 2px solid #777;
+  outline: 2px solid #999;
   outline-offset: 4px;
 }
 
@@ -148,8 +148,9 @@ button:focus-visible {
     <button
       class="menu-toggle"
       id="menuToggle"
-      aria-label="Open menu"
+      aria-label="Menu"
       aria-expanded="false"
+      tabindex="-1"
     >
       <svg viewBox="0 0 24 24" fill="none"
            stroke="currentColor" stroke-width="2"
@@ -167,13 +168,12 @@ button:focus-visible {
 </main>
 
 <script>
-gsap.registerPlugin();
-
-/* MAGNETIC BUTTON: OVERWRITE TRUE */
+/* MAGNETIC BUTTON */
 
 const magneticButton = document.querySelector("#quantButton");
 
-const strength = 0.32;
+const strength = 0.65;
+const magneticRange = 140;
 
 magneticButton.addEventListener("mousemove", (event) => {
   const rect = magneticButton.getBoundingClientRect();
@@ -187,7 +187,7 @@ magneticButton.addEventListener("mousemove", (event) => {
   gsap.to(magneticButton, {
     x: deltaX * strength,
     y: deltaY * strength,
-    duration: 0.35,
+    duration: 0.2,
     ease: "power3.out",
     overwrite: true
   });
@@ -197,28 +197,26 @@ magneticButton.addEventListener("mouseleave", () => {
   gsap.to(magneticButton, {
     x: 0,
     y: 0,
-    duration: 0.65,
+    duration: 0.8,
     ease: "elastic.out(1, 0.35)",
     overwrite: true
   });
 });
 
-/* RADIAL MENU */
+/* RADIAL MENU: HOVER ACTIVATION */
 
+const radialMenu = document.querySelector("#radialMenu");
 const toggle = document.querySelector("#menuToggle");
 const items = gsap.utils.toArray(".menu-item");
 
 let menuOpen = false;
 let menuTimeline;
 
-const radius = 105;
-
-// Quarter-circle arrangement.
 const positions = [
-  { x: 0, y: 72 },
-  { x: 48, y: 48 },
-  { x: 72, y: 0 },
-  { x: 48, y: -48 }
+  { x: 0, y: 66 },
+  { x: 62, y: 66 },
+  { x: 124, y: 66 },
+  { x: 186, y: 66 }
 ];
 
 function buildMenu() {
@@ -228,8 +226,7 @@ function buildMenu() {
     x: 0,
     y: 0,
     scale: 0,
-    opacity: 0,
-    pointerEvents: "none"
+    opacity: 0
   });
 
   menuTimeline = gsap.timeline({
@@ -245,8 +242,7 @@ function buildMenu() {
       x: positions[index].x,
       y: positions[index].y,
       scale: 1,
-      opacity: 1,
-      pointerEvents: "auto"
+      opacity: 1
     }, index * 0.045);
   });
 
@@ -257,37 +253,40 @@ function buildMenu() {
   }, 0);
 }
 
+function openMenu() {
+  if (menuOpen) return;
+
+  menuOpen = true;
+  items.forEach(item => {
+    item.style.pointerEvents = "auto";
+  });
+
+  toggle.setAttribute("aria-expanded", "true");
+  menuTimeline.play();
+}
+
+function closeMenu() {
+  if (!menuOpen) return;
+
+  menuOpen = false;
+  items.forEach(item => {
+    item.style.pointerEvents = "none";
+  });
+
+  toggle.setAttribute("aria-expanded", "false");
+  menuTimeline.reverse();
+}
+
 buildMenu();
 
-toggle.addEventListener("click", () => {
-  menuOpen = !menuOpen;
-
-  toggle.setAttribute("aria-expanded", String(menuOpen));
-  toggle.setAttribute(
-    "aria-label",
-    menuOpen ? "Close menu" : "Open menu"
-  );
-
-  if (menuOpen) {
-    menuTimeline.play();
-  } else {
-    menuTimeline.reverse();
-  }
-});
+radialMenu.addEventListener("mouseenter", openMenu);
+radialMenu.addEventListener("mouseleave", closeMenu);
 
 /* MENU ITEM INTERACTIONS */
 
 items.forEach((item) => {
   item.addEventListener("click", () => {
-    const destination = item.dataset.menu;
-
-    console.log("Selected:", destination);
-
-    menuOpen = false;
-    toggle.setAttribute("aria-expanded", "false");
-    toggle.setAttribute("aria-label", "Open menu");
-
-    menuTimeline.reverse();
+    console.log("Selected:", item.dataset.menu);
   });
 });
 </script>
