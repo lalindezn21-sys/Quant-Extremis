@@ -17,228 +17,185 @@
 
     html, body {
       width: 100%;
-      min-height: 100%;
+      height: 100%;
       overflow: hidden;
-      font-family: Arial, Helvetica, sans-serif;
     }
 
     body {
       background: #fff;
+      cursor: default;
     }
 
-    /* FIRST PAGE */
-
-    .page-one {
+    .white-page,
+    .red-page {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .white-page {
       z-index: 1;
       background: #fff;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
     }
 
-    .brand-button {
+    .red-page {
+      z-index: 0;
+      background: #b00016;
+    }
+
+    .quant-button {
       position: absolute;
-      top: 35px;
+      top: 32px;
       left: 50%;
       transform: translateX(-50%);
-      border: none;
+      border: 0;
       background: transparent;
       color: #111;
-      font-size: 12px;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11px;
       font-weight: 800;
-      letter-spacing: 1.8px;
+      letter-spacing: 1.5px;
       text-transform: uppercase;
       cursor: pointer;
-      padding: 12px 18px;
-      transition: opacity 0.3s ease, letter-spacing 0.4s ease;
+      white-space: nowrap;
+      transition: letter-spacing 0.35s ease;
     }
 
-    .brand-button:hover {
-      letter-spacing: 3px;
+    .quant-button:hover {
+      letter-spacing: 2.5px;
     }
 
-    .brand-button:focus-visible {
+    .quant-button:focus-visible {
       outline: 1px solid #111;
-      outline-offset: 5px;
+      outline-offset: 6px;
     }
 
-    /* SECOND PAGE */
-
-    .page-two {
+    .transition {
       position: fixed;
       inset: 0;
-      z-index: 0;
-      background: #a80013;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: white;
-    }
-
-    .page-two h1 {
-      font-size: clamp(48px, 10vw, 140px);
-      font-weight: 800;
-      letter-spacing: -0.09em;
-      opacity: 0;
-      transform: translateY(35px);
-    }
-
-    /* SVG TRANSITION */
-
-    .wrapper {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
       pointer-events: none;
       visibility: hidden;
     }
 
-    .transition {
-      width: 100%;
-      height: 100%;
-      display: block;
-      overflow: visible;
-    }
-
-    .path {
-      stroke: url(#grad);
-      fill: url(#grad);
-      stroke-width: 2px;
-      vector-effect: non-scaling-stroke;
-    }
-
-    /* SMALL DETAILS */
-
-    .page-two .subtext {
-      position: absolute;
-      bottom: 45px;
-      font-size: 10px;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      opacity: 0;
+    .transition path {
+      fill: #000;
+      stroke: #000;
+      stroke-width: 0.5px;
     }
   </style>
 </head>
 
 <body>
 
-  <main class="page-one">
-    <button class="brand-button" id="enter">
-      Quant Extremis
+  <main class="white-page">
+    <button class="quant-button" id="quantButton">
+      QUANT CLICK
     </button>
   </main>
 
-  <section class="page-two">
-    <h1 id="reveal-title">QUANT</h1>
-    <div class="subtext" id="reveal-subtext">
-      Beyond the ordinary.
-    </div>
-  </section>
+  <section class="red-page"></section>
 
-  <div class="wrapper" id="transition">
-    <svg
-      class="transition"
-      viewBox="0 0 100 100"
-      preserveAspectRatio="none"
-    >
-      <defs>
-        <linearGradient
-          id="grad"
-          x1="0"
-          y1="0"
-          x2="99"
-          y2="99"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop offset="0.2" stop-color="rgb(255, 135, 9)" />
-          <stop offset="0.7" stop-color="rgb(247, 189, 248)" />
-        </linearGradient>
-      </defs>
-
-      <path
-        class="path"
-        id="wave"
-        d="M 0 100 V 100 Q 50 100 100 100 V 100 Z"
-      />
-    </svg>
-  </div>
+  <svg
+    class="transition"
+    id="transition"
+    viewBox="0 0 100 100"
+    preserveAspectRatio="none"
+  >
+    <path
+      id="wave"
+      d="M 0 100 V 100 Q 50 100 100 100 V 100 Z"
+    />
+  </svg>
 
   <script>
-    const button = document.getElementById("enter");
-    const transition = document.getElementById("transition");
+    const button = document.getElementById("quantButton");
     const wave = document.getElementById("wave");
-    const title = document.getElementById("reveal-title");
-    const subtext = document.getElementById("reveal-subtext");
+    const transition = document.getElementById("transition");
+    const whitePage = document.querySelector(".white-page");
 
-    let hasStarted = false;
+    let transitioning = false;
+    let showingRed = false;
 
-    button.addEventListener("click", () => {
-      if (hasStarted) return;
-      hasStarted = true;
+    const collapsed = "M 0 100 V 100 Q 50 100 100 100 V 100 Z";
 
-      button.style.pointerEvents = "none";
+    const curved = "M 0 100 V 50 Q 50 -5 100 50 V 100 Z";
+
+    const expanded = "M 0 100 V 0 Q 50 -8 100 0 V 100 Z";
+
+    const exitCurve = "M 0 100 V 100 Q 50 110 100 100 V 100 Z";
+
+    function animateTransition() {
+      if (transitioning) return;
+
+      transitioning = true;
+      button.disabled = true;
 
       const tl = gsap.timeline({
         onComplete: () => {
           transition.style.visibility = "hidden";
-          gsap.set(wave, {
-            attr: {
-              d: "M 0 100 V 100 Q 50 100 100 100 V 100 Z"
-            }
-          });
+          gsap.set(wave, { attr: { d: collapsed } });
+
+          showingRed = !showingRed;
+          transitioning = false;
+          button.disabled = false;
         }
       });
 
-      tl.to(button, {
-        opacity: 0,
-        y: -10,
-        duration: 0.35,
-        ease: "power2.in"
-      }, 0);
+      gsap.set(transition, { visibility: "visible" });
 
-      tl.set(transition, {
-        visibility: "visible"
-      }, 0.1);
+      if (!showingRed) {
+        // Black wave sweeps upward.
+        tl.to(wave, {
+          attr: { d: curved },
+          duration: 0.75,
+          ease: "power2.in"
+        });
 
-      // The gradient wave sweeps upward and covers the screen.
-      tl.to(wave, {
-        attr: {
-          d: "M 0 0 V 0 Q 50 -8 100 0 V 100 Q 50 108 0 100 Z"
-        },
-        duration: 1.15,
-        ease: "power4.inOut"
-      }, 0.15);
+        tl.to(wave, {
+          attr: { d: expanded },
+          duration: 0.8,
+          ease: "power2.out"
+        });
 
-      // Reveal the red page beneath the wave.
-      tl.to(".page-one", {
-        opacity: 0,
-        duration: 0.2
-      }, 0.9);
+        // Reveal the red page beneath the black screen.
+        tl.set(whitePage, { visibility: "hidden" });
 
-      // Let the wave pull away to reveal the red background.
-      tl.to(wave, {
-        attr: {
-          d: "M 0 -100 V -100 Q 50 -108 100 -100 V -100 Z"
-        },
-        duration: 1.05,
-        ease: "power4.inOut"
-      }, 1.25);
+        // Black wave sweeps away.
+        tl.to(wave, {
+          attr: { d: exitCurve },
+          duration: 1.05,
+          ease: "power3.inOut"
+        });
 
-      tl.to(title, {
-        opacity: 1,
-        y: 0,
-        duration: 0.9,
-        ease: "power3.out"
-      }, 1.75);
+      } else {
+        // Reverse transition back to white.
+        tl.to(wave, {
+          attr: { d: expanded },
+          duration: 0.75,
+          ease: "power2.in"
+        });
 
-      tl.to(subtext, {
-        opacity: 0.7,
-        duration: 0.7,
-        ease: "power2.out"
-      }, 2.1);
-    });
+        tl.set(whitePage, { visibility: "visible" });
+
+        tl.to(wave, {
+          attr: { d: curved },
+          duration: 0.75,
+          ease: "power2.inOut"
+        });
+
+        tl.to(wave, {
+          attr: { d: collapsed },
+          duration: 0.8,
+          ease: "power2.out"
+        });
+      }
+    }
+
+    button.addEventListener("click", animateTransition);
   </script>
 
 </body>
