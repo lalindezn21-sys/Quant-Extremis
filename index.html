@@ -7,8 +7,19 @@
 <title>Quant Extremis</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://assets.codepen.io/16327/MorphSVGPlugin3.min.js"></script>
 
 <style>
+:root {
+  --background: #f7f8fa;
+  --graphite: #30343a;
+  --graphite-light: #555b63;
+  --muted: #858b94;
+  --line: #e2e5e9;
+  --surface: #ffffff;
+  --grid: rgba(40, 48, 58, 0.035);
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -19,42 +30,74 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #fff;
+  background: var(--background);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  color: var(--graphite);
 }
 
 .page {
   position: fixed;
   inset: 0;
-  background: #fff;
+  overflow: hidden;
+  background-color: var(--background);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 80px 80px;
 }
 
-/* MAGNETIC BUTTON */
+/* SUBTLE SURFACE DETAIL */
+
+.page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at 50% 42%,
+      rgba(255,255,255,0.8),
+      transparent 65%
+    );
+}
+
+/* QUANT CLICK MAGNETIC PILL */
 
 .quant-button {
   position: absolute;
   top: 35px;
   left: 50%;
   transform: translateX(-50%);
-  border: none;
+  z-index: 10;
+
+  border: 1px solid rgba(255,255,255,0.12);
   border-radius: 100px;
-  padding: 14px 25px;
-  background: #292929;
-  color: #f5f5f5;
+  padding: 14px 26px;
+
+  background: #343941;
+  color: #f7f8fa;
+
   font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+
   cursor: pointer;
   white-space: nowrap;
   will-change: transform;
-  z-index: 10;
+
+  box-shadow:
+    0 3px 8px rgba(25, 30, 38, 0.08),
+    0 12px 30px rgba(25, 30, 38, 0.07);
 }
 
 /* RADIAL MENU */
 
 .radial-menu {
   position: fixed;
-  top: 34px;
+  bottom: 34px;
   left: 34px;
   width: 58px;
   height: 58px;
@@ -66,15 +109,20 @@ html, body {
   inset: 0;
   width: 48px;
   height: 48px;
-  border: none;
+
+  border: 1px solid rgba(255,255,255,0.12);
   border-radius: 50%;
-  background: #292929;
-  color: #f5f5f5;
+
+  background: #343941;
+  color: #f7f8fa;
+
   cursor: pointer;
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 3;
+
+  box-shadow: 0 5px 16px rgba(25,30,38,0.12);
 }
 
 .menu-toggle svg {
@@ -86,33 +134,47 @@ html, body {
   position: absolute;
   top: 3px;
   left: 3px;
-  min-width: 92px;
+
+  min-width: 94px;
   height: 38px;
-  padding: 0 14px;
-  border: 1px solid #e2e2e2;
+  padding: 0 15px;
+
+  border: 1px solid var(--line);
   border-radius: 100px;
-  background: #f7f7f7;
-  color: #555;
+
+  background: var(--surface);
+  color: #555c65;
+
   display: flex;
   justify-content: center;
   align-items: center;
+
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: .5px;
+  letter-spacing: 0.8px;
+
   cursor: pointer;
   opacity: 0;
+  scale: 0;
   pointer-events: none;
   z-index: 1;
   white-space: nowrap;
-  transition: background .2s ease, color .2s ease;
+
+  box-shadow: 0 5px 18px rgba(25,30,38,0.045);
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .menu-item:hover {
-  background: #292929;
-  color: #fff;
+  background: #e9edf1;
+  color: #30343a;
+  border-color: #d4d9df;
 }
 
-/* BLACK SWIPE TRANSITION */
+/* SVG TRANSITION */
 
 .swipe-overlay {
   position: fixed;
@@ -120,27 +182,36 @@ html, body {
   width: 100%;
   height: 100%;
   z-index: 100;
+  overflow: visible;
   pointer-events: none;
   visibility: hidden;
 }
 
 .swipe-overlay path {
-  fill: #292929;
+  fill: #343941;
 }
 
+/* ACCESSIBILITY */
+
 button:focus-visible {
-  outline: 2px solid #999;
+  outline: 2px solid #929ba6;
   outline-offset: 4px;
 }
 
 @media (max-width: 600px) {
   .radial-menu {
-    top: 20px;
+    bottom: 22px;
     left: 20px;
   }
 
   .quant-button {
     top: 25px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-item {
+    transition: none;
   }
 }
 </style>
@@ -164,7 +235,8 @@ button:focus-visible {
       aria-expanded="false"
     >
       <svg viewBox="0 0 24 24" fill="none"
-           stroke="currentColor" stroke-width="2"
+           stroke="currentColor"
+           stroke-width="2"
            stroke-linecap="round">
         <path d="M12 5v14M5 12h14"/>
       </svg>
@@ -178,28 +250,36 @@ button:focus-visible {
 
 </main>
 
-<!-- SVG SWIPE -->
+<!-- ORIGINAL CURVED SVG SWIPE -->
 
-<svg class="swipe-overlay" id="swipeOverlay"
-     viewBox="0 0 100 100"
-     preserveAspectRatio="none"
-     aria-hidden="true">
-  <path id="swipePath"
-        d="M0 100 L100 100 L100 100 Q50 100 0 100 Z"/>
+<svg
+  class="swipe-overlay"
+  id="swipeOverlay"
+  viewBox="0 0 100 100"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+>
+  <path
+    id="swipePath"
+    d="M 0 100 V 100 Q 50 100 100 100 V 100 z"
+  />
 </svg>
 
 <script>
-/* =========================================
+gsap.registerPlugin(MorphSVGPlugin);
+
+/* =====================================
    MAGNETIC BUTTON
-========================================= */
+===================================== */
 
 const magneticButton = document.querySelector("#quantButton");
 
-const magneticStrength = 0.65;
 const magneticRange = 280;
+const magneticStrength = 0.65;
 const maxPull = 55;
 
-let magneticTween;
+let magneticX = 0;
+let magneticY = 0;
 
 document.addEventListener("pointermove", (event) => {
   const rect = magneticButton.getBoundingClientRect();
@@ -207,53 +287,63 @@ document.addEventListener("pointermove", (event) => {
   const centerX = rect.left + rect.width / 2;
   const centerY = rect.top + rect.height / 2;
 
-  const deltaX = event.clientX - centerX;
-  const deltaY = event.clientY - centerY;
-
-  const distance = Math.hypot(deltaX, deltaY);
+  const dx = event.clientX - centerX;
+  const dy = event.clientY - centerY;
+  const distance = Math.hypot(dx, dy);
 
   if (distance < magneticRange) {
     const influence = 1 - distance / magneticRange;
     const pull = Math.pow(influence, 0.65) * magneticStrength;
 
-    const moveX = Math.max(-maxPull, Math.min(maxPull, deltaX * pull));
-    const moveY = Math.max(-maxPull, Math.min(maxPull, deltaY * pull));
+    magneticX = gsap.utils.clamp(
+      -maxPull,
+      maxPull,
+      dx * pull
+    );
 
-    gsap.to(magneticButton, {
-      x: moveX,
-      y: moveY,
-      duration: 0.45,
-      ease: "power3.out",
-      overwrite: true
-    });
+    magneticY = gsap.utils.clamp(
+      -maxPull,
+      maxPull,
+      dy * pull
+    );
   } else {
-    gsap.to(magneticButton, {
-      x: 0,
-      y: 0,
-      duration: 0.7,
-      ease: "power3.out",
-      overwrite: true
-    });
+    magneticX = 0;
+    magneticY = 0;
   }
+
+  gsap.to(magneticButton, {
+    x: magneticX,
+    y: magneticY,
+    duration: 0.55,
+    ease: "power3.out",
+    overwrite: true
+  });
 });
 
-/* =========================================
+/* =====================================
    RADIAL MENU
-========================================= */
+===================================== */
 
 const radialMenu = document.querySelector("#radialMenu");
 const toggle = document.querySelector("#menuToggle");
-const items = gsap.utils.toArray(".menu-item");
+const menuItems = gsap.utils.toArray(".menu-item");
 
 let menuOpen = false;
-let closeTimer = null;
+let closeTimer;
 
-const positions = [
-  { x: 0, y: 72 },
-  { x: 48, y: 48 },
+const menuPositions = [
+  { x: 0, y: -72 },
+  { x: 48, y: -48 },
   { x: 72, y: 0 },
-  { x: 48, y: -48 }
+  { x: 48, y: 48 }
 ];
+
+gsap.set(menuItems, {
+  x: 0,
+  y: 0,
+  scale: 0,
+  opacity: 0
+});
 
 const menuTimeline = gsap.timeline({
   paused: true,
@@ -263,10 +353,10 @@ const menuTimeline = gsap.timeline({
   }
 });
 
-items.forEach((item, index) => {
+menuItems.forEach((item, index) => {
   menuTimeline.to(item, {
-    x: positions[index].x,
-    y: positions[index].y,
+    x: menuPositions[index].x,
+    y: menuPositions[index].y,
     scale: 1,
     opacity: 1
   }, index * 0.045);
@@ -278,13 +368,6 @@ menuTimeline.to("#menuToggle svg", {
   ease: "back.out(1.7)"
 }, 0);
 
-gsap.set(items, {
-  x: 0,
-  y: 0,
-  scale: 0,
-  opacity: 0
-});
-
 function openMenu() {
   clearTimeout(closeTimer);
 
@@ -292,7 +375,7 @@ function openMenu() {
 
   menuOpen = true;
 
-  items.forEach(item => {
+  menuItems.forEach(item => {
     item.style.pointerEvents = "auto";
   });
 
@@ -308,7 +391,7 @@ function closeMenu() {
   closeTimer = setTimeout(() => {
     menuOpen = false;
 
-    items.forEach(item => {
+    menuItems.forEach(item => {
       item.style.pointerEvents = "none";
     });
 
@@ -319,85 +402,88 @@ function closeMenu() {
   }, 180);
 }
 
-toggle.addEventListener("mouseenter", openMenu);
-toggle.addEventListener("mouseleave", closeMenu);
+radialMenu.addEventListener("mouseenter", openMenu);
+radialMenu.addEventListener("mouseleave", closeMenu);
 
-items.forEach(item => {
-  item.addEventListener("mouseenter", openMenu);
-  item.addEventListener("mouseleave", closeMenu);
-
+menuItems.forEach(item => {
   item.addEventListener("click", () => {
     console.log("Selected:", item.dataset.menu);
   });
 });
 
-/* =========================================
-   BLACK SVG SWIPE TRANSITION
-========================================= */
+/* =====================================
+   MORPHING SWIPE TRANSITION
+===================================== */
 
 const swipeOverlay = document.querySelector("#swipeOverlay");
 const swipePath = document.querySelector("#swipePath");
 
 const swipeButton = document.querySelector("#quantButton");
 
-let swipeRunning = false;
+const hiddenShape =
+  "M 0 100 V 100 Q 50 100 100 100 V 100 z";
 
-const hiddenPath =
-  "M0 100 L100 100 L100 100 Q50 100 0 100 Z";
+const waveShape =
+  "M 0 100 V 50 Q 50 0 100 50 V 100 z";
 
-const coveredPath =
-  "M0 0 L100 0 L100 100 Q50 112 0 100 Z";
+const fullShape =
+  "M 0 100 V 0 Q 50 0 100 0 V 100 z";
 
-const exitPath =
-  "M0 -100 L100 -100 L100 0 Q50 12 0 0 Z";
+gsap.set(swipeOverlay, {
+  visibility: "visible"
+});
 
-function playSwipe() {
-  if (swipeRunning) return;
+const swipeTimeline = gsap.timeline({
+  paused: true,
+  defaults: {
+    duration: 0.9
+  }
+});
 
-  swipeRunning = true;
-
-  gsap.set(swipeOverlay, {
-    visibility: "visible"
+swipeTimeline
+  .to(swipePath, {
+    morphSVG: waveShape,
+    ease: "power2.in"
+  })
+  .to(swipePath, {
+    morphSVG: fullShape,
+    ease: "power2.out"
   });
 
+swipeTimeline.eventCallback("onReverseComplete", () => {
   gsap.set(swipePath, {
-    attr: { d: hiddenPath }
+    morphSVG: hiddenShape
   });
-
-  const timeline = gsap.timeline({
-    onComplete: () => {
-      gsap.set(swipeOverlay, {
-        visibility: "hidden"
-      });
-
-      gsap.set(swipePath, {
-        attr: { d: hiddenPath }
-      });
-
-      swipeRunning = false;
-    }
+  gsap.set(swipeOverlay, {
+    visibility: "hidden"
   });
+});
 
-  // Sweep down and cover the page.
-  timeline.to(swipePath, {
-    attr: { d: coveredPath },
-    duration: 0.85,
-    ease: "power3.inOut"
-  });
+swipeTimeline.eventCallback("onComplete", () => {
+  // Keep the dark surface in place until the next click.
+});
 
-  // Hold briefly, then sweep upward.
-  timeline.to({}, {
-    duration: 0.2
-  });
+gsap.set(swipeOverlay, {
+  visibility: "hidden"
+});
 
-  timeline.to(swipePath, {
-    attr: { d: exitPath },
-    duration: 0.85,
-    ease: "power3.inOut"
-  });
-}
+let swipeCovered = false;
 
-swipeButton.addEventListener("click", playSwipe);
+swipeButton.addEventListener("click", () => {
+  if (swipeTimeline.isActive()) return;
+
+  if (!swipeCovered) {
+    gsap.set(swipeOverlay, {
+      visibility: "visible"
+    });
+
+    swipeTimeline.play();
+    swipeCovered = true;
+  } else {
+    swipeTimeline.reverse();
+    swipeCovered = false;
+  }
+});
 </script>
 
 </body>
