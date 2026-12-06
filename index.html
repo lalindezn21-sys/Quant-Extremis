@@ -29,7 +29,7 @@ html, body {
   background: #fff;
 }
 
-/* MAGNETIC PILL */
+/* MAGNETIC BUTTON */
 
 .quant-button {
   position: absolute;
@@ -48,9 +48,6 @@ html, body {
   white-space: nowrap;
   will-change: transform;
   z-index: 10;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
 /* RADIAL MENU */
@@ -89,9 +86,9 @@ html, body {
   position: absolute;
   top: 3px;
   left: 3px;
-  min-width: 88px;
+  min-width: 92px;
   height: 38px;
-  padding: 0 15px;
+  padding: 0 14px;
   border: 1px solid #e2e2e2;
   border-radius: 100px;
   background: #f7f7f7;
@@ -104,7 +101,6 @@ html, body {
   letter-spacing: .5px;
   cursor: pointer;
   opacity: 0;
-  scale: 0;
   pointer-events: none;
   z-index: 1;
   white-space: nowrap;
@@ -112,8 +108,24 @@ html, body {
 }
 
 .menu-item:hover {
-  background: #dedede;
-  color: #222;
+  background: #292929;
+  color: #fff;
+}
+
+/* BLACK SWIPE TRANSITION */
+
+.swipe-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 100;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.swipe-overlay path {
+  fill: #292929;
 }
 
 button:focus-visible {
@@ -148,9 +160,8 @@ button:focus-visible {
     <button
       class="menu-toggle"
       id="menuToggle"
-      aria-label="Menu"
+      aria-label="Open menu"
       aria-expanded="false"
-      tabindex="-1"
     >
       <svg viewBox="0 0 24 24" fill="none"
            stroke="currentColor" stroke-width="2"
@@ -167,15 +178,30 @@ button:focus-visible {
 
 </main>
 
+<!-- SVG SWIPE -->
+
+<svg class="swipe-overlay" id="swipeOverlay"
+     viewBox="0 0 100 100"
+     preserveAspectRatio="none"
+     aria-hidden="true">
+  <path id="swipePath"
+        d="M0 100 L100 100 L100 100 Q50 100 0 100 Z"/>
+</svg>
+
 <script>
-/* MAGNETIC BUTTON */
+/* =========================================
+   MAGNETIC BUTTON
+========================================= */
 
 const magneticButton = document.querySelector("#quantButton");
 
-const strength = 0.65;
-const magneticRange = 140;
+const magneticStrength = 0.65;
+const magneticRange = 280;
+const maxPull = 55;
 
-magneticButton.addEventListener("mousemove", (event) => {
+let magneticTween;
+
+document.addEventListener("pointermove", (event) => {
   const rect = magneticButton.getBoundingClientRect();
 
   const centerX = rect.left + rect.width / 2;
@@ -184,111 +210,194 @@ magneticButton.addEventListener("mousemove", (event) => {
   const deltaX = event.clientX - centerX;
   const deltaY = event.clientY - centerY;
 
-  gsap.to(magneticButton, {
-    x: deltaX * strength,
-    y: deltaY * strength,
-    duration: 0.2,
-    ease: "power3.out",
-    overwrite: true
-  });
+  const distance = Math.hypot(deltaX, deltaY);
+
+  if (distance < magneticRange) {
+    const influence = 1 - distance / magneticRange;
+    const pull = Math.pow(influence, 0.65) * magneticStrength;
+
+    const moveX = Math.max(-maxPull, Math.min(maxPull, deltaX * pull));
+    const moveY = Math.max(-maxPull, Math.min(maxPull, deltaY * pull));
+
+    gsap.to(magneticButton, {
+      x: moveX,
+      y: moveY,
+      duration: 0.45,
+      ease: "power3.out",
+      overwrite: true
+    });
+  } else {
+    gsap.to(magneticButton, {
+      x: 0,
+      y: 0,
+      duration: 0.7,
+      ease: "power3.out",
+      overwrite: true
+    });
+  }
 });
 
-magneticButton.addEventListener("mouseleave", () => {
-  gsap.to(magneticButton, {
-    x: 0,
-    y: 0,
-    duration: 0.8,
-    ease: "elastic.out(1, 0.35)",
-    overwrite: true
-  });
-});
-
-/* RADIAL MENU: HOVER ACTIVATION */
+/* =========================================
+   RADIAL MENU
+========================================= */
 
 const radialMenu = document.querySelector("#radialMenu");
 const toggle = document.querySelector("#menuToggle");
 const items = gsap.utils.toArray(".menu-item");
 
 let menuOpen = false;
-let menuTimeline;
+let closeTimer = null;
 
 const positions = [
-  { x: 0, y: 66 },
-  { x: 62, y: 66 },
-  { x: 124, y: 66 },
-  { x: 186, y: 66 }
+  { x: 0, y: 72 },
+  { x: 48, y: 48 },
+  { x: 72, y: 0 },
+  { x: 48, y: -48 }
 ];
 
-function buildMenu() {
-  if (menuTimeline) menuTimeline.kill();
+const menuTimeline = gsap.timeline({
+  paused: true,
+  defaults: {
+    duration: 0.65,
+    ease: "elastic.out(1, 0.5)"
+  }
+});
 
-  gsap.set(items, {
-    x: 0,
-    y: 0,
-    scale: 0,
-    opacity: 0
-  });
+items.forEach((item, index) => {
+  menuTimeline.to(item, {
+    x: positions[index].x,
+    y: positions[index].y,
+    scale: 1,
+    opacity: 1
+  }, index * 0.045);
+});
 
-  menuTimeline = gsap.timeline({
-    paused: true,
-    defaults: {
-      duration: 0.65,
-      ease: "elastic.out(1, 0.5)"
-    }
-  });
+menuTimeline.to("#menuToggle svg", {
+  rotation: 135,
+  duration: 0.35,
+  ease: "back.out(1.7)"
+}, 0);
 
-  items.forEach((item, index) => {
-    menuTimeline.to(item, {
-      x: positions[index].x,
-      y: positions[index].y,
-      scale: 1,
-      opacity: 1
-    }, index * 0.045);
-  });
-
-  menuTimeline.to("#menuToggle svg", {
-    rotation: 135,
-    duration: 0.35,
-    ease: "back.out(1.7)"
-  }, 0);
-}
+gsap.set(items, {
+  x: 0,
+  y: 0,
+  scale: 0,
+  opacity: 0
+});
 
 function openMenu() {
+  clearTimeout(closeTimer);
+
   if (menuOpen) return;
 
   menuOpen = true;
+
   items.forEach(item => {
     item.style.pointerEvents = "auto";
   });
 
   toggle.setAttribute("aria-expanded", "true");
+  toggle.setAttribute("aria-label", "Close menu");
+
   menuTimeline.play();
 }
 
 function closeMenu() {
-  if (!menuOpen) return;
+  clearTimeout(closeTimer);
 
-  menuOpen = false;
-  items.forEach(item => {
-    item.style.pointerEvents = "none";
-  });
+  closeTimer = setTimeout(() => {
+    menuOpen = false;
 
-  toggle.setAttribute("aria-expanded", "false");
-  menuTimeline.reverse();
+    items.forEach(item => {
+      item.style.pointerEvents = "none";
+    });
+
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-label", "Open menu");
+
+    menuTimeline.reverse();
+  }, 180);
 }
 
-buildMenu();
+toggle.addEventListener("mouseenter", openMenu);
+toggle.addEventListener("mouseleave", closeMenu);
 
-radialMenu.addEventListener("mouseenter", openMenu);
-radialMenu.addEventListener("mouseleave", closeMenu);
+items.forEach(item => {
+  item.addEventListener("mouseenter", openMenu);
+  item.addEventListener("mouseleave", closeMenu);
 
-/* MENU ITEM INTERACTIONS */
-
-items.forEach((item) => {
   item.addEventListener("click", () => {
     console.log("Selected:", item.dataset.menu);
   });
 });
+
+/* =========================================
+   BLACK SVG SWIPE TRANSITION
+========================================= */
+
+const swipeOverlay = document.querySelector("#swipeOverlay");
+const swipePath = document.querySelector("#swipePath");
+
+const swipeButton = document.querySelector("#quantButton");
+
+let swipeRunning = false;
+
+const hiddenPath =
+  "M0 100 L100 100 L100 100 Q50 100 0 100 Z";
+
+const coveredPath =
+  "M0 0 L100 0 L100 100 Q50 112 0 100 Z";
+
+const exitPath =
+  "M0 -100 L100 -100 L100 0 Q50 12 0 0 Z";
+
+function playSwipe() {
+  if (swipeRunning) return;
+
+  swipeRunning = true;
+
+  gsap.set(swipeOverlay, {
+    visibility: "visible"
+  });
+
+  gsap.set(swipePath, {
+    attr: { d: hiddenPath }
+  });
+
+  const timeline = gsap.timeline({
+    onComplete: () => {
+      gsap.set(swipeOverlay, {
+        visibility: "hidden"
+      });
+
+      gsap.set(swipePath, {
+        attr: { d: hiddenPath }
+      });
+
+      swipeRunning = false;
+    }
+  });
+
+  // Sweep down and cover the page.
+  timeline.to(swipePath, {
+    attr: { d: coveredPath },
+    duration: 0.85,
+    ease: "power3.inOut"
+  });
+
+  // Hold briefly, then sweep upward.
+  timeline.to({}, {
+    duration: 0.2
+  });
+
+  timeline.to(swipePath, {
+    attr: { d: exitPath },
+    duration: 0.85,
+    ease: "power3.inOut"
+  });
+}
+
+swipeButton.addEventListener("click", playSwipe);
 </script>
 
 </body>
