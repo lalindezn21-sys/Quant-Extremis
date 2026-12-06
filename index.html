@@ -11,13 +11,15 @@
 
 <style>
 :root {
-  --background: #f7f8fa;
-  --graphite: #30343a;
-  --graphite-light: #555b63;
-  --muted: #858b94;
-  --line: #e2e5e9;
-  --surface: #ffffff;
-  --grid: rgba(40, 48, 58, 0.035);
+  --obsidian: #101216;
+  --obsidian-soft: #1b1e24;
+  --porcelain: #f7f7f3;
+  --white: #ffffff;
+  --ion: #287cff;
+  --ion-soft: #eaf1ff;
+  --text: #17191e;
+  --muted: #858991;
+  --line: #dedfdf;
 }
 
 * {
@@ -30,75 +32,104 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: var(--background);
+  background: var(--porcelain);
+  color: var(--text);
   font-family: Arial, Helvetica, sans-serif;
 }
 
-body {
-  color: var(--graphite);
+button {
+  font: inherit;
 }
 
 .page {
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background-color: var(--background);
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 80px 80px;
+  background: var(--porcelain);
 }
 
-/* SUBTLE SURFACE DETAIL */
+/* SWISS GRID */
+
+.page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .45;
+  background-image:
+    linear-gradient(to right, rgba(16,18,22,.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16,18,22,.035) 1px, transparent 1px);
+  background-size: 100px 100px;
+}
 
 .page::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    radial-gradient(
-      ellipse at 50% 42%,
-      rgba(255,255,255,0.8),
-      transparent 65%
-    );
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255,255,255,.65),
+    transparent 72%
+  );
 }
 
-/* QUANT CLICK MAGNETIC PILL */
+/* TOP BRAND PILL */
 
 .quant-button {
   position: absolute;
-  top: 35px;
+  top: 36px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
 
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 100px;
-  padding: 14px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 
-  background: #343941;
-  color: #f7f8fa;
+  padding: 15px 25px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 100px;
+
+  background: var(--obsidian);
+  color: var(--porcelain);
 
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 1.8px;
+  letter-spacing: 2px;
+  white-space: nowrap;
 
   cursor: pointer;
-  white-space: nowrap;
   will-change: transform;
 
   box-shadow:
-    0 3px 8px rgba(25, 30, 38, 0.08),
-    0 12px 30px rgba(25, 30, 38, 0.07);
+    0 4px 12px rgba(16,18,22,.08),
+    0 14px 32px rgba(16,18,22,.08);
+
+  transition: box-shadow .25s ease;
+}
+
+.quant-button:hover {
+  box-shadow:
+    0 5px 15px rgba(16,18,22,.12),
+    0 15px 35px rgba(40,124,255,.12);
+}
+
+.quant-button .button-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ion);
+  box-shadow: 0 0 10px rgba(40,124,255,.6);
 }
 
 /* RADIAL MENU */
 
 .radial-menu {
   position: fixed;
-  bottom: 34px;
-  left: 34px;
+  right: 36px;
+  bottom: 36px;
   width: 58px;
   height: 58px;
   z-index: 20;
@@ -110,19 +141,24 @@ body {
   width: 48px;
   height: 48px;
 
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-  background: #343941;
-  color: #f7f8fa;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 50%;
+  background: var(--obsidian);
+  color: var(--porcelain);
 
   cursor: pointer;
-  display: flex;
-  justify-content: center;
-  align-items: center;
   z-index: 3;
 
-  box-shadow: 0 5px 16px rgba(25,30,38,0.12);
+  box-shadow: 0 6px 20px rgba(16,18,22,.16);
+  transition: background .2s ease;
+}
+
+.menu-toggle:hover {
+  background: var(--obsidian-soft);
 }
 
 .menu-toggle svg {
@@ -130,28 +166,35 @@ body {
   height: 19px;
 }
 
+.menu-toggle .toggle-accent {
+  stroke: var(--ion);
+}
+
+/* MENU OPTIONS */
+
 .menu-item {
   position: absolute;
   top: 3px;
   left: 3px;
 
-  min-width: 94px;
+  min-width: 96px;
   height: 38px;
   padding: 0 15px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 
   border: 1px solid var(--line);
   border-radius: 100px;
 
-  background: var(--surface);
-  color: #555c65;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  background: var(--white);
+  color: #353942;
 
   font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.8px;
+  letter-spacing: 1px;
 
   cursor: pointer;
   opacity: 0;
@@ -160,21 +203,30 @@ body {
   z-index: 1;
   white-space: nowrap;
 
-  box-shadow: 0 5px 18px rgba(25,30,38,0.045);
+  box-shadow: 0 5px 18px rgba(16,18,22,.06);
 
   transition:
-    background 0.2s ease,
-    color 0.2s ease,
-    border-color 0.2s ease;
+    color .2s ease,
+    border-color .2s ease,
+    background .2s ease;
+}
+
+.menu-item::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--ion);
 }
 
 .menu-item:hover {
-  background: #e9edf1;
-  color: #30343a;
-  border-color: #d4d9df;
+  background: var(--obsidian);
+  border-color: var(--obsidian);
+  color: var(--white);
 }
 
-/* SVG TRANSITION */
+/* SWIPE TRANSITION */
 
 .swipe-overlay {
   position: fixed;
@@ -182,36 +234,38 @@ body {
   width: 100%;
   height: 100%;
   z-index: 100;
-  overflow: visible;
   pointer-events: none;
   visibility: hidden;
+  overflow: visible;
 }
 
 .swipe-overlay path {
-  fill: #343941;
+  fill: var(--obsidian);
 }
 
-/* ACCESSIBILITY */
+/* FOCUS */
 
 button:focus-visible {
-  outline: 2px solid #929ba6;
-  outline-offset: 4px;
+  outline: 2px solid var(--ion);
+  outline-offset: 5px;
 }
 
-@media (max-width: 600px) {
-  .radial-menu {
-    bottom: 22px;
-    left: 20px;
-  }
+/* RESPONSIVE */
 
+@media (max-width: 600px) {
   .quant-button {
     top: 25px;
+  }
+
+  .radial-menu {
+    right: 20px;
+    bottom: 22px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .menu-item {
-    transition: none;
+  *, *::before, *::after {
+    transition-duration: .01ms !important;
   }
 }
 </style>
@@ -220,6 +274,11 @@ button:focus-visible {
 <body>
 
 <main class="page">
+
+  <button class="quant-button" id="quantButton">
+    <span class="button-dot"></span>
+    QUANT CLICK
+  </button>
 
   <div class="radial-menu" id="radialMenu">
 
@@ -238,19 +297,13 @@ button:focus-visible {
            stroke="currentColor"
            stroke-width="2"
            stroke-linecap="round">
-        <path d="M12 5v14M5 12h14"/>
+        <path class="toggle-accent" d="M12 5v14M5 12h14"/>
       </svg>
     </button>
 
   </div>
 
-  <button class="quant-button" id="quantButton">
-    QUANT CLICK
-  </button>
-
 </main>
-
-<!-- ORIGINAL CURVED SVG SWIPE -->
 
 <svg
   class="swipe-overlay"
@@ -261,7 +314,7 @@ button:focus-visible {
 >
   <path
     id="swipePath"
-    d="M 0 100 V 100 Q 50 100 100 100 V 100 z"
+    d="M0 100 V100 Q50 100 100 100 V100 Z"
   />
 </svg>
 
@@ -278,8 +331,7 @@ const magneticRange = 280;
 const magneticStrength = 0.65;
 const maxPull = 55;
 
-let magneticX = 0;
-let magneticY = 0;
+let magneticTween;
 
 document.addEventListener("pointermove", (event) => {
   const rect = magneticButton.getBoundingClientRect();
@@ -291,29 +343,20 @@ document.addEventListener("pointermove", (event) => {
   const dy = event.clientY - centerY;
   const distance = Math.hypot(dx, dy);
 
+  let x = 0;
+  let y = 0;
+
   if (distance < magneticRange) {
     const influence = 1 - distance / magneticRange;
     const pull = Math.pow(influence, 0.65) * magneticStrength;
 
-    magneticX = gsap.utils.clamp(
-      -maxPull,
-      maxPull,
-      dx * pull
-    );
-
-    magneticY = gsap.utils.clamp(
-      -maxPull,
-      maxPull,
-      dy * pull
-    );
-  } else {
-    magneticX = 0;
-    magneticY = 0;
+    x = gsap.utils.clamp(-maxPull, maxPull, dx * pull);
+    y = gsap.utils.clamp(-maxPull, maxPull, dy * pull);
   }
 
   gsap.to(magneticButton, {
-    x: magneticX,
-    y: magneticY,
+    x,
+    y,
     duration: 0.55,
     ease: "power3.out",
     overwrite: true
@@ -322,6 +365,7 @@ document.addEventListener("pointermove", (event) => {
 
 /* =====================================
    RADIAL MENU
+   Bottom-right, opening upward/left
 ===================================== */
 
 const radialMenu = document.querySelector("#radialMenu");
@@ -331,11 +375,11 @@ const menuItems = gsap.utils.toArray(".menu-item");
 let menuOpen = false;
 let closeTimer;
 
-const menuPositions = [
+const positions = [
   { x: 0, y: -72 },
-  { x: 48, y: -48 },
-  { x: 72, y: 0 },
-  { x: 48, y: 48 }
+  { x: -48, y: -48 },
+  { x: -72, y: 0 },
+  { x: -48, y: 48 }
 ];
 
 gsap.set(menuItems, {
@@ -355,8 +399,8 @@ const menuTimeline = gsap.timeline({
 
 menuItems.forEach((item, index) => {
   menuTimeline.to(item, {
-    x: menuPositions[index].x,
-    y: menuPositions[index].y,
+    x: positions[index].x,
+    y: positions[index].y,
     scale: 1,
     opacity: 1
   }, index * 0.045);
@@ -412,78 +456,65 @@ menuItems.forEach(item => {
 });
 
 /* =====================================
-   MORPHING SWIPE TRANSITION
+   CURVED SWIPE TRANSITION
 ===================================== */
 
 const swipeOverlay = document.querySelector("#swipeOverlay");
 const swipePath = document.querySelector("#swipePath");
 
-const swipeButton = document.querySelector("#quantButton");
+let swipeCovered = false;
+let swipeAnimating = false;
 
 const hiddenShape =
-  "M 0 100 V 100 Q 50 100 100 100 V 100 z";
+  "M0 100 V100 Q50 100 100 100 V100 Z";
 
 const waveShape =
-  "M 0 100 V 50 Q 50 0 100 50 V 100 z";
+  "M0 100 V50 Q50 0 100 50 V100 Z";
 
-const fullShape =
-  "M 0 100 V 0 Q 50 0 100 0 V 100 z";
-
-gsap.set(swipeOverlay, {
-  visibility: "visible"
-});
+const coveredShape =
+  "M0 100 V0 Q50 0 100 0 V100 Z";
 
 const swipeTimeline = gsap.timeline({
   paused: true,
-  defaults: {
-    duration: 0.9
+  onStart: () => {
+    swipeAnimating = true;
+    gsap.set(swipeOverlay, { visibility: "visible" });
+  },
+  onComplete: () => {
+    swipeAnimating = false;
+  },
+  onReverseComplete: () => {
+    swipeAnimating = false;
+    gsap.set(swipeOverlay, { visibility: "hidden" });
+    gsap.set(swipePath, { morphSVG: hiddenShape });
   }
 });
 
 swipeTimeline
   .to(swipePath, {
+    duration: 0.85,
     morphSVG: waveShape,
-    ease: "power2.in"
+    ease: "power2.inOut"
   })
   .to(swipePath, {
-    morphSVG: fullShape,
+    duration: 0.75,
+    morphSVG: coveredShape,
     ease: "power2.out"
   });
 
-swipeTimeline.eventCallback("onReverseComplete", () => {
-  gsap.set(swipePath, {
-    morphSVG: hiddenShape
-  });
-  gsap.set(swipeOverlay, {
-    visibility: "hidden"
-  });
-});
-
-swipeTimeline.eventCallback("onComplete", () => {
-  // Keep the dark surface in place until the next click.
-});
-
-gsap.set(swipeOverlay, {
-  visibility: "hidden"
-});
-
-let swipeCovered = false;
-
-swipeButton.addEventListener("click", () => {
-  if (swipeTimeline.isActive()) return;
+magneticButton.addEventListener("click", () => {
+  if (swipeAnimating) return;
 
   if (!swipeCovered) {
-    gsap.set(swipeOverlay, {
-      visibility: "visible"
-    });
-
-    swipeTimeline.play();
     swipeCovered = true;
+    swipeTimeline.play(0);
   } else {
-    swipeTimeline.reverse();
     swipeCovered = false;
+    swipeTimeline.reverse();
   }
 });
+
+gsap.set(swipeOverlay, { visibility: "hidden" });
 </script>
 
 </body>
